@@ -1,0 +1,28 @@
+name: Test reading .ruby-version via working-directory
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - id: action
+        uses: .
+        with:
+          working-directory: tests/fixtures/ruby-version-dir
+          bundler: none
+      - name: Assert ruby version from .ruby-version
+        env:
+          PREFIX: ${{ steps.action.outputs.ruby-prefix }}
+        run: |
+          echo "prefix: $PREFIX"
+          V="$(ruby -e 'print RUBY_VERSION')"
+          echo "ruby version: $V"
+          if [ "$V" != "3.2.4" ]; then
+            echo "FAIL: expected 3.2.4"
+            exit 1
+          fi
+          case "$PREFIX" in
+            *3.2.4*) echo "PASS" ;;
+            *) echo "FAIL: prefix does not mention 3.2.4"; exit 1 ;;
+          esac
